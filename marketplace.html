@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .header { 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white; 
+            padding: 1.5rem; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .header h1 { font-size: 2rem; font-weight: 300; }
+        .auth-section { display: flex; gap: 1rem; align-items: center; }
+        .btn { 
+            padding: 0.875rem 2rem; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            text-transform: none;
+            letter-spacing: 0.025em;
+            box-shadow: 0 4px 14px 0 rgba(0,0,0,0.1);
+        }
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        .btn:hover::before { left: 100%; }
+        .btn:hover { 
+            transform: translateY(-1px); 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .btn:active { transform: translateY(0); }
+        .btn-primary { 
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%); 
+            color: white;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .btn-success { 
+            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%); 
+            color: white;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .btn-danger { 
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%); 
+            color: white;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .btn-secondary { 
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); 
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .categories { 
+            display: flex; 
+            gap: 1rem; 
+            margin-bottom: 2rem; 
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .category-btn { 
+            padding: 0.75rem 1.5rem; 
+            background: rgba(255,255,255,0.9); 
+            border: none; 
+            border-radius: 25px; 
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+        .category-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .category-btn.active { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        .products { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 2rem; 
+        }
+        .product { 
+            background: rgba(255,255,255,0.95); 
+            border-radius: 20px; 
+            padding: 1.5rem; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .product:hover { 
+            transform: translateY(-10px); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15); 
+        }
+        .product img { 
+            width: 100%; 
+            height: 200px; 
+            object-fit: cover; 
+            border-radius: 15px; 
+            margin-bottom: 1rem; 
+        }
+        .product h3 { margin-bottom: 0.75rem; font-size: 1.3rem; color: #333; }
+        .product .price { 
+            font-size: 1.5rem; 
+            font-weight: bold; 
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.75rem; 
+        }
+        .product .seller { 
+            font-size: 0.9rem; 
+            color: #666; 
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .product p { color: #555; line-height: 1.5; margin-bottom: 1rem; }
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.7); 
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content { 
+            background: white; 
+            margin: 2% auto; 
+            padding: 2rem; 
+            width: 90%; 
+            max-width: 600px; 
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { 
+            display: block; 
+            margin-bottom: 0.5rem; 
+            font-weight: 600;
+            color: #333;
+        }
+        .form-group input, .form-group select, .form-group textarea { 
+            width: 100%; 
+            padding: 1rem; 
+            border: 2px solid #e1e5e9; 
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .hidden { display: none; }
+        .verified { 
+            color: #11998e; 
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .sell-section { 
+            margin-bottom: 2rem; 
+            padding: 2rem; 
+            background: rgba(255,255,255,0.95); 
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        .sell-section h2 { margin-bottom: 1rem; color: #333; }
+        .verification-step { 
+            background: #f8f9fa; 
+            padding: 1rem; 
+            border-radius: 10px; 
+            margin-bottom: 1rem;
+            border-left: 4px solid #667eea;
+        }
+        .profile-section {
+            background: rgba(255,255,255,0.95);
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .profile-field {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .profile-field label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .profile-field .value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-top: 0.25rem;
+        }
+        .sms-verification {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+        .verification-code {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+        .verification-code input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.95);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Marketplace</h1>
+        <div class="auth-section">
+            <span id="userStatus">Not logged in</span>
+            <button id="loginBtn" class="btn btn-primary">Login</button>
+            <button id="logoutBtn" class="btn btn-danger hidden">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Profile Section -->
+        <div id="profileSection" class="profile-section hidden">
+            <h2>My Profile</h2>
+            <div class="profile-grid">
+                <div class="profile-field">
+                    <label>Username</label>
+                    <div class="value" id="profileUsername">-</div>
+                </div>
+                <div class="profile-field">
+                    <label>Email</label>
+                    <div class="value" id="profileEmail">-</div>
+                </div>
+                <div class="profile-field">
+                    <label>Phone</label>
+                    <div class="value" id="profilePhone">-</div>
+                </div>
+                <div class="profile-field">
+                    <label>Full Name</label>
+                    <div class="value" id="profileFullName">-</div>
+                </div>
+                <div class="profile-field">
+                    <label>Address</label>
+                    <div class="value" id="profileAddress">-</div>
+                </div>
+                <div class="profile-field">
+                    <label>Verification Status</label>
+                    <div class="value verified" id="profileVerification">✓ Verified</div>
+                </div>
+            </div>
+            <button id="editProfileBtn" class="btn btn-secondary" style="margin-top: 1rem;">Edit Profile</button>
+        </div>
+
+        <div id="sellSection" class="sell-section hidden">
+            <h2>Sell Your Items</h2>
+            <p>Start selling your items to thousands of verified buyers</p>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button id="addItemBtn" class="btn btn-success">+ Add New Item</button>
+                <button id="myListingsBtn" class="btn btn-secondary">My Listings</button>
+            </div>
+        </div>
+
+        <div class="categories">
+            <button class="category-btn active" data-category="all">All</button>
+            <button class="category-btn" data-category="electronics">Electronics</button>
+            <button class="category-btn" data-category="clothing">Clothing</button>
+            <button class="category-btn" data-category="home">Home & Garden</button>
+            <button class="category-btn" data-category="books">Books</button>
+            <button class="category-btn" data-category="sports">Sports</button>
+        </div>
+
+        <div id="products" class="products"></div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2>Login / Create Account</h2>
+            <div style="margin-bottom: 1.5rem; text-align: center;">
+                <button id="loginModeBtn" class="btn btn-primary" style="margin-right: 0.5rem;">Login</button>
+                <button id="createModeBtn" class="btn btn-success">Create Account</button>
+            </div>
+            
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>Email Address / Phone Number *</label>
+                    <input type="text" id="loginEmailPhone" required placeholder="Enter email or phone number">
+                </div>
+                <div class="form-group">
+                    <label>Password *</label>
+                    <div style="position: relative;">
+                        <input type="password" id="loginPassword" required>
+                        <span onclick="toggleLoginPass()" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1.2rem;">👁️</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button id="loginSubmitBtn" class="btn btn-primary">Login</button>
+                    <button id="loginCancelBtn" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+            
+            <div id="createForm" class="hidden">
+                <div id="step1" class="verification-step">
+                    <h3 id="stepTitle">Create New Account</h3>
+                    <div class="form-group">
+                        <label>Username *</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-group" id="fullNameGroup">
+                        <label>Full Name *</label>
+                        <input type="text" id="fullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" id="email" required>
+                        <button type="button" id="sendEmailBtn" class="btn btn-secondary" style="margin-top: 0.5rem; padding: 0.5rem 1rem;">Send Email Code</button>
+                        <div id="emailVerificationArea" class="hidden" style="margin-top: 0.5rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                            <label style="font-size: 0.9rem; margin-bottom: 0.5rem;">Enter Email Verification Code:</label>
+                            <input type="text" id="emailCode" placeholder="Enter 6-digit code from email" style="margin-bottom: 0.5rem;">
+                            <button type="button" id="verifyEmailBtn" class="btn btn-success" style="padding: 0.5rem 1rem;">Verify Email</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="phone" required placeholder="+1234567890">
+                        <button type="button" id="sendPhoneBtn" class="btn btn-secondary" style="margin-top: 0.5rem; padding: 0.5rem 1rem;">Send SMS Code</button>
+                        <div id="phoneVerificationArea" class="hidden" style="margin-top: 0.5rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                            <label style="font-size: 0.9rem; margin-bottom: 0.5rem;">Enter SMS Verification Code:</label>
+                            <input type="text" id="phoneCode" placeholder="Enter 6-digit code from SMS" style="margin-bottom: 0.5rem;">
+                            <button type="button" id="verifyPhoneBtn" class="btn btn-success" style="padding: 0.5rem 1rem;">Verify SMS</button>
+                        </div>
+                    </div>
+                    <div class="form-group" id="addressGroup">
+                        <label>Address</label>
+                        <textarea id="address" rows="2" placeholder="Street, City, State, ZIP"></textarea>
+                    </div>
+                    <div class="form-group" id="passwordGroup">
+                        <label>Password *</label>
+                        <div style="position: relative;">
+                            <input type="password" id="password" required>
+                            <span onclick="togglePass()" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1.2rem;">👁️</span>
+                        </div>
+                        <div id="passwordStrength" style="margin-top: 0.5rem; font-size: 0.9rem;"></div>
+                    </div>
+                    <div class="form-group" id="confirmPasswordGroup">
+                        <label>Confirm Password *</label>
+                        <div style="position: relative;">
+                            <input type="password" id="confirmPassword" required>
+                            <span onclick="toggleConfirmPass()" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1.2rem;">👁️</span>
+                        </div>
+                        <div id="passwordMatch" style="margin-top: 0.5rem; font-size: 0.9rem;"></div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                    <button id="submitBtn" class="btn btn-primary">Submit</button>
+                    <button id="closeLoginBtn" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <h2>Edit Profile</h2>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="editFullName">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="editEmail">
+            </div>
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" id="editPhone">
+            </div>
+            <div class="form-group">
+                <label>Address</label>
+                <textarea id="editAddress" rows="3"></textarea>
+            </div>
+            <button id="saveProfileBtn" class="btn btn-success">Save Changes</button>
+            <button id="closeEditProfileBtn" class="btn">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Add Item Modal -->
+    <div id="addItemModal" class="modal">
+        <div class="modal-content">
+            <h2>Add Item for Sale</h2>
+            <div class="form-group">
+                <label>Item Title *</label>
+                <input type="text" id="itemTitle" required placeholder="Enter item name">
+            </div>
+            <div class="form-group">
+                <label>Category *</label>
+                <select id="itemCategory" required>
+                    <option value="">Select Category</option>
+                    <option value="electronics">Electronics</option>
+                    <option value="clothing">Clothing & Fashion</option>
+                    <option value="home">Home & Garden</option>
+                    <option value="books">Books & Media</option>
+                    <option value="sports">Sports & Outdoors</option>
+                    <option value="automotive">Automotive</option>
+                    <option value="toys">Toys & Games</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Condition *</label>
+                <select id="itemCondition" required>
+                    <option value="">Select Condition</option>
+                    <option value="new">New</option>
+                    <option value="like-new">Like New</option>
+                    <option value="good">Good</option>
+                    <option value="fair">Fair</option>
+                    <option value="poor">Poor</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Price ($) *</label>
+                <input type="number" id="itemPrice" min="0" step="0.01" required placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label>Description *</label>
+                <textarea id="itemDescription" rows="4" required placeholder="Describe your item in detail..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Item Images (up to 20 images)</label>
+                <input type="file" id="itemImages" multiple accept="image/*" style="margin-bottom: 0.5rem;">
+                <div id="imagePreview" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.5rem; margin-top: 0.5rem;"></div>
+                <small style="color: #666;">Select multiple images at once or add them one by one. Maximum 20 images.</small>
+            </div>
+            <div class="form-group">
+                <label>Image URL (Alternative)</label>
+                <input type="url" id="itemImage" placeholder="https://example.com/image.jpg">
+                <small style="color: #666;">Or paste an image URL if you prefer</small>
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="itemLocation" placeholder="City, State">
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button id="saveItemBtn" class="btn btn-success">List Item</button>
+                <button id="closeItemBtn" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let products = [];
+        let currentCategory = 'all';
+        let verificationCode = '';
+        let emailVerificationCode = '';
+        let phoneVerificationCode = '';
+        let currentStep = 1;
+        let isLoginMode = false;
+        let emailVerified = false;
+        let phoneVerified = false;
+
+        // Sample initial products
+        const sampleProducts = [
+            { id: 1, title: 'iPhone 13 Pro Max', category: 'electronics', price: 899, description: 'Excellent condition, barely used. Includes original box and charger.', seller: 'john_doe', image: 'https://via.placeholder.com/300x200?text=iPhone+13+Pro' },
+            { id: 2, title: 'Designer Winter Jacket', category: 'clothing', price: 189, description: 'Premium quality winter jacket, perfect for cold weather.', seller: 'jane_smith', image: 'https://via.placeholder.com/300x200?text=Winter+Jacket' },
+            { id: 3, title: 'Professional Garden Tools Set', category: 'home', price: 75, description: 'Complete professional gardening toolkit with premium tools.', seller: 'mike_wilson', image: 'https://via.placeholder.com/300x200?text=Garden+Tools' },
+            { id: 4, title: 'MacBook Air M2', category: 'electronics', price: 1199, description: 'Latest MacBook Air with M2 chip, 16GB RAM, 512GB SSD.', seller: 'tech_guru', image: 'https://via.placeholder.com/300x200?text=MacBook+Air' },
+            { id: 5, title: 'Vintage Leather Boots', category: 'clothing', price: 120, description: 'Handcrafted vintage leather boots, size 10.', seller: 'fashion_lover', image: 'https://via.placeholder.com/300x200?text=Leather+Boots' }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            products = [...sampleProducts];
+            renderProducts();
+            setupEventListeners();
+            setupSMSVerification();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('loginBtn').addEventListener('click', () => {
+                document.getElementById('loginModal').style.display = 'block';
+                setLoginMode(); // Default to login mode
+            });
+
+            document.getElementById('loginModeBtn').addEventListener('click', setLoginMode);
+            document.getElementById('createModeBtn').addEventListener('click', setCreateMode);
+            document.getElementById('submitBtn').addEventListener('click', handleSubmit);
+
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            document.getElementById('closeLoginBtn').addEventListener('click', () => {
+                document.getElementById('loginModal').style.display = 'none';
+            });
+
+            // Only add listeners for elements that exist
+            const sendEmailBtn = document.getElementById('sendEmailBtn');
+            const sendPhoneBtn = document.getElementById('sendPhoneBtn');
+            const verifyEmailBtn = document.getElementById('verifyEmailBtn');
+            const verifyPhoneBtn = document.getElementById('verifyPhoneBtn');
+            const verifyCodeBtn = document.getElementById('verifyCodeBtn');
+            const resendCodeBtn = document.getElementById('resendCodeBtn');
+            const completeRegistrationBtn = document.getElementById('completeRegistrationBtn');
+            
+            if (sendEmailBtn) sendEmailBtn.addEventListener('click', sendEmailVerification);
+            if (sendPhoneBtn) sendPhoneBtn.addEventListener('click', sendPhoneVerification);
+            if (verifyEmailBtn) verifyEmailBtn.addEventListener('click', verifyEmailCode);
+            if (verifyPhoneBtn) verifyPhoneBtn.addEventListener('click', verifyPhoneCode);
+            if (verifyCodeBtn) verifyCodeBtn.addEventListener('click', verifyCode);
+            if (resendCodeBtn) resendCodeBtn.addEventListener('click', resendCode);
+            if (completeRegistrationBtn) completeRegistrationBtn.addEventListener('click', completeRegistration);
+
+            // Password strength checking
+            const passwordField = document.getElementById('password');
+            const confirmPasswordField = document.getElementById('confirmPassword');
+            if (passwordField) passwordField.addEventListener('input', checkPasswordStrength);
+            if (confirmPasswordField) confirmPasswordField.addEventListener('input', checkPasswordMatch);
+            
+            // Password visibility toggle
+            const togglePassword = document.getElementById('togglePassword');
+            const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+            const toggleLoginPassword = document.getElementById('toggleLoginPassword');
+            if (togglePassword) togglePassword.addEventListener('click', togglePasswordVisibility);
+            if (toggleConfirmPassword) toggleConfirmPassword.addEventListener('click', toggleConfirmPasswordVisibility);
+            if (toggleLoginPassword) toggleLoginPassword.addEventListener('click', toggleLoginPasswordVisibility);
+
+            document.getElementById('editProfileBtn').addEventListener('click', () => {
+                populateEditForm();
+                document.getElementById('editProfileModal').style.display = 'block';
+            });
+
+            document.getElementById('closeEditProfileBtn').addEventListener('click', () => {
+                document.getElementById('editProfileModal').style.display = 'none';
+            });
+
+            document.getElementById('saveProfileBtn').addEventListener('click', saveProfile);
+
+            document.getElementById('addItemBtn').addEventListener('click', () => {
+                if (!currentUser) {
+                    alert('Please login to sell items');
+                    return;
+                }
+                document.getElementById('addItemModal').style.display = 'block';
+            });
+
+            document.getElementById('myListingsBtn').addEventListener('click', showMyListings);
+
+            document.getElementById('closeItemBtn').addEventListener('click', () => {
+                document.getElementById('addItemModal').style.display = 'none';
+                clearItemForm();
+            });
+
+            document.getElementById('saveItemBtn').addEventListener('click', addItem);
+            
+            // Image upload handling
+            document.getElementById('itemImages').addEventListener('change', handleImageUpload);
+
+            // Category buttons
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    currentCategory = e.target.dataset.category;
+                    renderProducts();
+                });
+            });
+        }
+
+        function setupSMSVerification() {
+            const codeInputs = document.querySelectorAll('.code-input');
+            codeInputs.forEach((input, index) => {
+                input.addEventListener('input', (e) => {
+                    if (e.target.value.length === 1 && index < codeInputs.length - 1) {
+                        codeInputs[index + 1].focus();
+                    }
+                });
+                
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && e.target.value === '' && index > 0) {
+                        codeInputs[index - 1].focus();
+                    }
+                });
+            });
+        }
+
+        function setLoginMode() {
+            isLoginMode = true;
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('createForm').classList.add('hidden');
+            document.getElementById('loginModeBtn').style.background = 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%)';
+            document.getElementById('createModeBtn').style.background = 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)';
+            document.getElementById('createModeBtn').style.color = '#475569';
+            
+            // Bind login password toggle
+            const toggleLoginPassword = document.getElementById('toggleLoginPassword');
+            if (toggleLoginPassword) {
+                toggleLoginPassword.onclick = function() {
+                    const passwordField = document.getElementById('loginPassword');
+                    if (passwordField.type === 'password') {
+                        passwordField.type = 'text';
+                        toggleLoginPassword.textContent = '🙈';
+                    } else {
+                        passwordField.type = 'password';
+                        toggleLoginPassword.textContent = '👁️';
+                    }
+                };
+            }
+        }
+
+        function setCreateMode() {
+            isLoginMode = false;
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('createForm').classList.remove('hidden');
+            resetVerificationFlags();
+            document.getElementById('createModeBtn').style.background = 'linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%)';
+            document.getElementById('loginModeBtn').style.background = 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)';
+            document.getElementById('loginModeBtn').style.color = '#475569';
+            
+            // Bind create account password toggles
+            const togglePassword = document.getElementById('togglePassword');
+            const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+            
+            if (togglePassword) {
+                togglePassword.onclick = function() {
+                    const passwordField = document.getElementById('password');
+                    if (passwordField.type === 'password') {
+                        passwordField.type = 'text';
+                        togglePassword.textContent = '🙈';
+                    } else {
+                        passwordField.type = 'password';
+                        togglePassword.textContent = '👁️';
+                    }
+                };
+            }
+            
+            if (toggleConfirmPassword) {
+                toggleConfirmPassword.onclick = function() {
+                    const confirmPasswordField = document.getElementById('confirmPassword');
+                    if (confirmPasswordField.type === 'password') {
+                        confirmPasswordField.type = 'text';
+                        toggleConfirmPassword.textContent = '🙈';
+                    } else {
+                        confirmPasswordField.type = 'password';
+                        toggleConfirmPassword.textContent = '👁️';
+                    }
+                };
+            }
+        }
+
+        function handleLogin() {
+            const emailOrPhone = document.getElementById('loginEmailPhone').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!emailOrPhone || !password) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            if (emailOrPhone.length > 100) {
+                alert('Email/phone too long');
+                return;
+            }
+
+            // Simple login simulation
+            currentUser = { 
+                username: emailOrPhone.includes('@') ? emailOrPhone.split('@')[0] : emailOrPhone,
+                email: emailOrPhone.includes('@') ? emailOrPhone : '',
+                phone: !emailOrPhone.includes('@') ? emailOrPhone : '',
+                verified: true,
+                emailVerified: true,
+                phoneVerified: true
+            };
+            
+            updateUserStatus();
+            updateProfile();
+            document.getElementById('loginModal').style.display = 'none';
+            
+            // Clear login form
+            document.getElementById('loginEmailPhone').value = '';
+            document.getElementById('loginPassword').value = '';
+            
+            alert('Login successful!');
+        }
+
+        function toggleLoginPasswordVisibility() {
+            const passwordField = document.getElementById('loginPassword');
+            const toggleIcon = document.getElementById('toggleLoginPassword');
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.textContent = '🙈';
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.textContent = '👁️';
+            }
+        }
+
+        function resetVerificationSteps() {
+            currentStep = 1;
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+        }
+
+        function sendSMSVerification() {
+            const username = document.getElementById('username').value;
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+
+            if (!username || !fullName || !email || !phone) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            // Generate random 6-digit code
+            verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            // Simulate SMS sending
+            alert(`SMS sent to ${phone}. Verification code: ${verificationCode} (In real app, this would be sent via SMS)`);
+            
+            // Move to step 2
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            currentStep = 2;
+        }
+
+        function verifyCode() {
+            const codeInputs = document.querySelectorAll('.code-input');
+            const enteredCode = Array.from(codeInputs).map(input => input.value).join('');
+            
+            if (enteredCode.length !== 6) {
+                alert('Please enter the complete 6-digit code');
+                return;
+            }
+
+            if (enteredCode === verificationCode) {
+                // Move to step 3
+                document.getElementById('step2').classList.add('hidden');
+                document.getElementById('step3').classList.remove('hidden');
+                currentStep = 3;
+                
+                // Simulate email verification
+                setTimeout(() => {
+                    alert('Email verification link sent! (In real app, check your email)');
+                }, 1000);
+            } else {
+                alert('Invalid verification code. Please try again.');
+                codeInputs.forEach(input => input.value = '');
+                codeInputs[0].focus();
+            }
+        }
+
+        // API Configuration (replace with your actual keys)
+        const API_CONFIG = {
+            sendgridApiKey: 'YOUR_SENDGRID_API_KEY',
+            twilioAccountSid: 'YOUR_TWILIO_ACCOUNT_SID',
+            twilioAuthToken: 'YOUR_TWILIO_AUTH_TOKEN',
+            twilioPhoneNumber: 'YOUR_TWILIO_PHONE_NUMBER',
+            backendUrl: 'YOUR_BACKEND_URL' // Required for secure API calls
+        };
+
+        function sendEmailVerification() {
+            const email = document.getElementById('email').value;
+            if (!email) {
+                alert('Please enter email address');
+                return;
+            }
+            
+            emailVerificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            // Send via SendGrid (requires backend)
+            sendEmailViaSendGrid(email, emailVerificationCode)
+                .then(() => {
+                    alert(`Verification code sent to ${email}`);
+                    const emailArea = document.getElementById('emailVerificationArea');
+                    if (emailArea) {
+                        emailArea.classList.remove('hidden');
+                        emailArea.style.display = 'block';
+                    }
+                })
+                .catch(() => {
+                    // Fallback to simulation
+                    alert(`Email verification code: ${emailVerificationCode}\n\n(SendGrid not configured - using simulation)`);
+                    const emailArea = document.getElementById('emailVerificationArea');
+                    if (emailArea) {
+                        emailArea.classList.remove('hidden');
+                        emailArea.style.display = 'block';
+                    }
+                });
+        }
+
+        function sendPhoneVerification() {
+            const phone = document.getElementById('phone').value;
+            if (!phone) {
+                alert('Please enter phone number');
+                return;
+            }
+            
+            phoneVerificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            // Send via Twilio (requires backend)
+            sendSMSViaTwilio(phone, phoneVerificationCode)
+                .then(() => {
+                    alert(`Verification code sent to ${phone}`);
+                    const phoneArea = document.getElementById('phoneVerificationArea');
+                    if (phoneArea) {
+                        phoneArea.classList.remove('hidden');
+                        phoneArea.style.display = 'block';
+                    }
+                })
+                .catch(() => {
+                    // Fallback to simulation
+                    alert(`SMS verification code: ${phoneVerificationCode}\n\n(Twilio not configured - using simulation)`);
+                    const phoneArea = document.getElementById('phoneVerificationArea');
+                    if (phoneArea) {
+                        phoneArea.classList.remove('hidden');
+                        phoneArea.style.display = 'block';
+                    }
+                });
+        }
+
+        async function sendEmailViaSendGrid(email, code) {
+            if (!API_CONFIG.backendUrl) {
+                throw new Error('Backend not configured');
+            }
+            
+            const response = await fetch(`${API_CONFIG.backendUrl}/send-email`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    to: email,
+                    subject: 'Marketplace Verification Code',
+                    html: `
+                        <h2>Your Verification Code</h2>
+                        <p>Your verification code is: <strong>${code}</strong></p>
+                        <p>This code will expire in 10 minutes.</p>
+                    `
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Failed to send email');
+            }
+        }
+
+        async function sendSMSViaTwilio(phone, code) {
+            if (!API_CONFIG.backendUrl) {
+                throw new Error('Backend not configured');
+            }
+            
+            const response = await fetch(`${API_CONFIG.backendUrl}/send-sms`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    to: phone,
+                    message: `Your marketplace verification code is: ${code}. This code expires in 10 minutes.`
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Failed to send SMS');
+            }
+        }
+
+        function verifyEmailCode() {
+            const enteredCode = document.getElementById('emailCode').value;
+            if (enteredCode === emailVerificationCode) {
+                emailVerified = true;
+                alert('Email verified successfully!');
+                document.getElementById('verifyEmailBtn').textContent = '✓ Verified';
+                document.getElementById('verifyEmailBtn').disabled = true;
+                document.getElementById('verifyEmailBtn').style.background = '#059669';
+            } else {
+                alert('Invalid email verification code');
+            }
+        }
+
+        function verifyPhoneCode() {
+            const enteredCode = document.getElementById('phoneCode').value;
+            if (enteredCode === phoneVerificationCode) {
+                phoneVerified = true;
+                alert('Phone verified successfully!');
+                document.getElementById('verifyPhoneBtn').textContent = '✓ Verified';
+                document.getElementById('verifyPhoneBtn').disabled = true;
+                document.getElementById('verifyPhoneBtn').style.background = '#059669';
+            } else {
+                alert('Invalid SMS verification code');
+            }
+        }
+
+        function checkPasswordStrength() {
+            const password = document.getElementById('password').value;
+            const strengthDiv = document.getElementById('passwordStrength');
+            
+            let strength = 0;
+            let feedback = [];
+            
+            if (password.length >= 8) strength++;
+            else feedback.push('At least 8 characters');
+            
+            if (/[a-z]/.test(password)) strength++;
+            else feedback.push('Lowercase letter');
+            
+            if (/[A-Z]/.test(password)) strength++;
+            else feedback.push('Uppercase letter');
+            
+            if (/[0-9]/.test(password)) strength++;
+            else feedback.push('Number');
+            
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            else feedback.push('Special character');
+            
+            const levels = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+            const colors = ['#dc2626', '#f59e0b', '#eab308', '#10b981', '#059669'];
+            
+            // Fix array indexing - strength can be 0-5, but arrays have 0-4 indices
+            const levelIndex = Math.min(strength, 4);
+            
+            // Clear and safely set content
+            strengthDiv.innerHTML = '';
+            const strengthText = document.createElement('div');
+            strengthText.style.color = colors[levelIndex];
+            strengthText.style.fontWeight = 'bold';
+            strengthText.textContent = `Password Strength: ${levels[levelIndex]}`;
+            strengthDiv.appendChild(strengthText);
+            
+            if (feedback.length > 0) {
+                const feedbackText = document.createElement('div');
+                feedbackText.style.color = '#666';
+                feedbackText.style.fontSize = '0.8rem';
+                feedbackText.textContent = `Missing: ${feedback.join(', ')}`;
+                strengthDiv.appendChild(feedbackText);
+            }
+        }
+
+        function checkPasswordMatch() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const matchDiv = document.getElementById('passwordMatch');
+            
+            matchDiv.innerHTML = '';
+            
+            if (confirmPassword === '') {
+                return;
+            }
+            
+            const matchText = document.createElement('div');
+            matchText.style.fontWeight = 'bold';
+            
+            if (password === confirmPassword) {
+                matchText.style.color = '#10b981';
+                matchText.textContent = '✓ Passwords match';
+            } else {
+                matchText.style.color = '#dc2626';
+                matchText.textContent = '✗ Passwords do not match';
+            }
+            
+            matchDiv.appendChild(matchText);
+        }
+
+        function togglePasswordVisibility() {
+            const passwordField = document.getElementById('password');
+            const toggleIcon = document.getElementById('togglePassword');
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.textContent = '🙈';
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.textContent = '👁️';
+            }
+        }
+
+        function toggleConfirmPasswordVisibility() {
+            const confirmPasswordField = document.getElementById('confirmPassword');
+            const toggleIcon = document.getElementById('toggleConfirmPassword');
+            
+            if (confirmPasswordField.type === 'password') {
+                confirmPasswordField.type = 'text';
+                toggleIcon.textContent = '🙈';
+            } else {
+                confirmPasswordField.type = 'password';
+                toggleIcon.textContent = '👁️';
+            }
+        }
+
+        function resendCode() {
+            verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+            const phone = document.getElementById('phone').value;
+            alert(`New code sent to ${phone}: ${verificationCode}`);
+        }
+
+        function handleSubmit() {
+            if (isLoginMode) {
+                // Login logic - no verification required
+                const emailOrPhone = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+
+                if (!emailOrPhone || !password) {
+                    alert('Please fill all required fields');
+                    return;
+                }
+
+                // Input validation
+                if (emailOrPhone.length > 100) {
+                    alert('Email/phone too long');
+                    return;
+                }
+
+                // Simple login simulation
+                currentUser = { 
+                    username: emailOrPhone.includes('@') ? emailOrPhone.split('@')[0] : emailOrPhone,
+                    email: emailOrPhone.includes('@') ? emailOrPhone : '',
+                    phone: !emailOrPhone.includes('@') ? emailOrPhone : '',
+                    verified: true,
+                    emailVerified: true,
+                    phoneVerified: true
+                };
+                
+                updateUserStatus();
+                updateProfile();
+                document.getElementById('loginModal').style.display = 'none';
+                clearLoginForm();
+                alert('Login successful!');
+            } else {
+                // Create account logic - require verification
+                const username = document.getElementById('username').value.trim();
+                const fullName = document.getElementById('fullName').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                const address = document.getElementById('address').value.trim();
+
+                // Input validation
+                if (username.length > 50 || fullName.length > 100 || email.length > 100 || phone.length > 20 || address.length > 500) {
+                    alert('One or more fields exceed maximum length');
+                    return;
+                }
+
+                // Validation
+                if (!username || !fullName || !email || !phone || !password || !confirmPassword) {
+                    alert('Please fill all required fields');
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    alert('Passwords do not match');
+                    return;
+                }
+
+                if (!emailVerified) {
+                    alert('Please verify your email address first');
+                    return;
+                }
+
+                if (!phoneVerified) {
+                    alert('Please verify your phone number first');
+                    return;
+                }
+
+                // Create account
+                currentUser = { 
+                    username, 
+                    fullName, 
+                    email, 
+                    phone, 
+                    address,
+                    verified: true,
+                    emailVerified: true,
+                    phoneVerified: true
+                };
+                
+                updateUserStatus();
+                updateProfile();
+                document.getElementById('loginModal').style.display = 'none';
+                clearLoginForm();
+                resetVerificationFlags();
+                
+                alert('Account created successfully! Welcome to the marketplace.');
+            }
+        }
+
+        function resetVerificationFlags() {
+            emailVerified = false;
+            phoneVerified = false;
+        }
+
+        function completeRegistration() {
+            const username = document.getElementById('username').value;
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+
+            currentUser = { 
+                username, 
+                fullName, 
+                email, 
+                phone, 
+                address,
+                verified: true,
+                emailVerified: true,
+                phoneVerified: true
+            };
+            
+            updateUserStatus();
+            updateProfile();
+            document.getElementById('loginModal').style.display = 'none';
+            
+            // Clear form
+            clearLoginForm();
+            
+            alert('Registration completed successfully! Welcome to the marketplace.');
+        }
+
+        function clearLoginForm() {
+            document.getElementById('username').value = '';
+            document.getElementById('fullName').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('address').value = '';
+            document.querySelectorAll('.code-input').forEach(input => input.value = '');
+        }
+
+        function populateEditForm() {
+            if (!currentUser) return;
+            
+            document.getElementById('editFullName').value = currentUser.fullName || '';
+            document.getElementById('editEmail').value = currentUser.email || '';
+            document.getElementById('editPhone').value = currentUser.phone || '';
+            document.getElementById('editAddress').value = currentUser.address || '';
+        }
+
+        function saveProfile() {
+            if (!currentUser) return;
+            
+            currentUser.fullName = document.getElementById('editFullName').value;
+            currentUser.email = document.getElementById('editEmail').value;
+            currentUser.phone = document.getElementById('editPhone').value;
+            currentUser.address = document.getElementById('editAddress').value;
+            
+            updateProfile();
+            document.getElementById('editProfileModal').style.display = 'none';
+            alert('Profile updated successfully!');
+        }
+
+        function updateProfile() {
+            if (!currentUser) return;
+            
+            document.getElementById('profileUsername').textContent = currentUser.username;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            document.getElementById('profilePhone').textContent = currentUser.phone;
+            document.getElementById('profileFullName').textContent = currentUser.fullName || 'Not provided';
+            document.getElementById('profileAddress').textContent = currentUser.address || 'Not provided';
+        }
+
+        function logout() {
+            currentUser = null;
+            updateUserStatus();
+        }
+
+        function updateUserStatus() {
+            const userStatus = document.getElementById('userStatus');
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const sellSection = document.getElementById('sellSection');
+            const profileSection = document.getElementById('profileSection');
+
+            if (currentUser) {
+                userStatus.innerHTML = '';
+                const verifiedSpan = document.createElement('span');
+                verifiedSpan.className = 'verified';
+                verifiedSpan.textContent = `✓ ${currentUser.username}`;
+                userStatus.appendChild(verifiedSpan);
+                
+                loginBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+                sellSection.classList.remove('hidden');
+                profileSection.classList.remove('hidden');
+                updateProfile();
+            } else {
+                userStatus.textContent = 'Not logged in';
+                loginBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+                sellSection.classList.add('hidden');
+                profileSection.classList.add('hidden');
+            }
+        }
+
+        function updateStats() {
+            // Stats functionality removed
+        }
+
+        function addItem() {
+            if (!currentUser) {
+                alert('Please login first to sell items');
+                return;
+            }
+
+            const title = document.getElementById('itemTitle').value.trim();
+            const category = document.getElementById('itemCategory').value;
+            const condition = document.getElementById('itemCondition').value;
+            const price = parseFloat(document.getElementById('itemPrice').value);
+            const description = document.getElementById('itemDescription').value.trim();
+            const image = document.getElementById('itemImage').value.trim() || 
+                         (uploadedImages.length > 0 ? uploadedImages[0].dataUrl : 'https://via.placeholder.com/300x200?text=No+Image');
+            const location = document.getElementById('itemLocation').value.trim();
+
+            if (!title || !category || !condition || !price || !description) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            if (price <= 0) {
+                alert('Price must be greater than 0');
+                return;
+            }
+
+            const newProduct = {
+                id: Date.now(),
+                title,
+                category,
+                condition,
+                price,
+                description,
+                location: location || 'Not specified',
+                seller: currentUser.username,
+                image,
+                images: uploadedImages.map(img => img.dataUrl),
+                dateAdded: new Date().toLocaleDateString(),
+                status: 'active'
+            };
+
+            products.unshift(newProduct);
+            renderProducts();
+            document.getElementById('addItemModal').style.display = 'none';
+            
+            // Clear form
+            clearItemForm();
+            
+            alert('Item listed successfully! Your item is now visible to buyers.');
+        }
+
+        let uploadedImages = [];
+
+        function handleImageUpload(event) {
+            const files = Array.from(event.target.files);
+            const maxImages = 20;
+            
+            if (uploadedImages.length + files.length > maxImages) {
+                alert(`Maximum ${maxImages} images allowed. You can add ${maxImages - uploadedImages.length} more images.`);
+                return;
+            }
+            
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const imageData = {
+                            file: file,
+                            dataUrl: e.target.result,
+                            name: file.name
+                        };
+                        uploadedImages.push(imageData);
+                        updateImagePreview();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        function updateImagePreview() {
+            const previewContainer = document.getElementById('imagePreview');
+            previewContainer.innerHTML = '';
+            
+            uploadedImages.forEach((img, index) => {
+                const imageDiv = document.createElement('div');
+                imageDiv.style.cssText = 'position: relative; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;';
+                
+                const imgElement = document.createElement('img');
+                imgElement.src = img.dataUrl;
+                imgElement.alt = img.name;
+                imgElement.style.cssText = 'width: 100%; height: 100px; object-fit: cover;';
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.textContent = '×';
+                removeBtn.style.cssText = 'position: absolute; top: 2px; right: 2px; background: rgba(220,38,38,0.8); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; cursor: pointer;';
+                removeBtn.addEventListener('click', () => removeImage(index));
+                
+                const indexDiv = document.createElement('div');
+                indexDiv.textContent = index + 1;
+                indexDiv.style.cssText = 'padding: 2px; font-size: 10px; background: rgba(0,0,0,0.7); color: white; text-align: center;';
+                
+                imageDiv.appendChild(imgElement);
+                imageDiv.appendChild(removeBtn);
+                imageDiv.appendChild(indexDiv);
+                previewContainer.appendChild(imageDiv);
+            });
+        }
+
+        function removeImage(index) {
+            uploadedImages.splice(index, 1);
+            updateImagePreview();
+        }
+
+        function clearItemForm() {
+            document.getElementById('itemTitle').value = '';
+            document.getElementById('itemCategory').value = '';
+            document.getElementById('itemCondition').value = '';
+            document.getElementById('itemPrice').value = '';
+            document.getElementById('itemDescription').value = '';
+            document.getElementById('itemImage').value = '';
+            document.getElementById('itemLocation').value = '';
+            document.getElementById('itemImages').value = '';
+            uploadedImages = [];
+            updateImagePreview();
+        }
+
+        function showMyListings() {
+            if (!currentUser) {
+                alert('Please login to view your listings');
+                return;
+            }
+
+            const myItems = products.filter(p => p.seller === currentUser.username);
+            
+            if (myItems.length === 0) {
+                alert('You have no items listed for sale');
+                return;
+            }
+
+            // Create modal elements safely
+            const listingsModal = document.createElement('div');
+            listingsModal.className = 'modal';
+            listingsModal.style.display = 'block';
+            
+            const modalContent = document.createElement('div');
+            modalContent.className = 'modal-content';
+            
+            const title = document.createElement('h3');
+            title.textContent = `My Listings (${myItems.length} items)`;
+            
+            const itemsList = document.createElement('ul');
+            
+            myItems.forEach(item => {
+                const listItem = document.createElement('li');
+                listItem.style.cssText = 'margin-bottom: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;';
+                
+                const itemTitle = document.createElement('strong');
+                itemTitle.textContent = item.title;
+                
+                const itemPrice = document.createTextNode(` - $${item.price} `);
+                
+                const itemCondition = document.createElement('span');
+                itemCondition.style.color = '#666';
+                itemCondition.textContent = `(${item.condition})`;
+                
+                const itemDetails = document.createElement('small');
+                itemDetails.innerHTML = '<br>';
+                itemDetails.appendChild(document.createTextNode(`Listed: ${item.dateAdded} | Status: ${item.status}`));
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'btn btn-danger';
+                removeBtn.style.cssText = 'margin-top: 0.5rem; padding: 0.25rem 0.5rem;';
+                removeBtn.textContent = 'Remove';
+                removeBtn.addEventListener('click', () => {
+                    removeItem(item.id);
+                    listingsModal.remove();
+                });
+                
+                listItem.appendChild(itemTitle);
+                listItem.appendChild(itemPrice);
+                listItem.appendChild(itemCondition);
+                listItem.appendChild(itemDetails);
+                listItem.appendChild(document.createElement('br'));
+                listItem.appendChild(removeBtn);
+                
+                itemsList.appendChild(listItem);
+            });
+            
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'btn btn-secondary';
+            closeBtn.style.marginTop = '1rem';
+            closeBtn.textContent = 'Close';
+            closeBtn.addEventListener('click', () => listingsModal.remove());
+            
+            modalContent.appendChild(title);
+            modalContent.appendChild(itemsList);
+            modalContent.appendChild(closeBtn);
+            listingsModal.appendChild(modalContent);
+            document.body.appendChild(listingsModal);
+        }
+
+        function removeItem(itemId) {
+            if (confirm('Are you sure you want to remove this item?')) {
+                products = products.filter(p => p.id !== itemId);
+                renderProducts();
+                alert('Item removed successfully');
+                // Close listings modal if open
+                const modal = document.querySelector('.modal:last-child');
+                if (modal) modal.remove();
+            }
+        }
+
+        function renderProducts() {
+            const productsContainer = document.getElementById('products');
+            const filteredProducts = currentCategory === 'all' 
+                ? products 
+                : products.filter(p => p.category === currentCategory);
+
+            productsContainer.innerHTML = '';
+            
+            filteredProducts.forEach(product => {
+                const productDiv = document.createElement('div');
+                productDiv.className = 'product';
+                
+                const img = document.createElement('img');
+                img.src = product.image;
+                img.alt = product.title;
+                img.onerror = function() { this.src = 'https://via.placeholder.com/300x200?text=No+Image'; };
+                
+                const title = document.createElement('h3');
+                title.textContent = product.title;
+                
+                const price = document.createElement('div');
+                price.className = 'price';
+                price.textContent = `$${product.price}`;
+                
+                const seller = document.createElement('div');
+                seller.className = 'seller';
+                const verifiedSpan = document.createElement('span');
+                verifiedSpan.className = 'verified';
+                verifiedSpan.textContent = `✓ ${product.seller}`;
+                const verifiedText = document.createElement('span');
+                verifiedText.style.color = '#11998e';
+                verifiedText.textContent = 'Verified Seller';
+                seller.appendChild(verifiedSpan);
+                seller.appendChild(verifiedText);
+                
+                const details = document.createElement('div');
+                details.style.cssText = 'font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;';
+                details.textContent = `Condition: ${product.condition || 'Not specified'} | Location: ${product.location || 'Not specified'}`;
+                
+                const description = document.createElement('p');
+                description.textContent = product.description;
+                
+                const buttonDiv = document.createElement('div');
+                buttonDiv.style.cssText = 'display: flex; gap: 0.5rem; margin-top: 1rem;';
+                
+                const buyBtn = document.createElement('button');
+                buyBtn.className = 'btn btn-primary';
+                buyBtn.style.flex = '1';
+                buyBtn.textContent = 'Buy Now';
+                buyBtn.addEventListener('click', () => buyItem(product.id));
+                
+                const actionBtn = document.createElement('button');
+                actionBtn.className = 'btn';
+                actionBtn.style.padding = '0.5rem';
+                
+                if (currentUser && product.seller === currentUser.username) {
+                    actionBtn.classList.add('btn-danger');
+                    actionBtn.textContent = 'Remove';
+                    actionBtn.addEventListener('click', () => removeItem(product.id));
+                } else {
+                    actionBtn.classList.add('btn-secondary');
+                    actionBtn.textContent = 'Contact';
+                    actionBtn.addEventListener('click', () => contactSeller(product.seller));
+                }
+                
+                buttonDiv.appendChild(buyBtn);
+                buttonDiv.appendChild(actionBtn);
+                
+                productDiv.appendChild(img);
+                productDiv.appendChild(title);
+                productDiv.appendChild(price);
+                productDiv.appendChild(seller);
+                productDiv.appendChild(details);
+                productDiv.appendChild(description);
+                productDiv.appendChild(buttonDiv);
+                
+                productsContainer.appendChild(productDiv);
+            });
+        }
+
+        function contactSeller(sellerUsername) {
+            if (!currentUser) {
+                alert('Please login to contact sellers');
+                return;
+            }
+            alert(`Contact feature would connect you with ${sellerUsername}. In a real app, this would open a messaging system.`);
+        }
+
+        function toggleLoginPass() {
+            const field = document.getElementById('loginPassword');
+            const icon = event.target;
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.textContent = '🙈';
+            } else {
+                field.type = 'password';
+                icon.textContent = '👁️';
+            }
+        }
+
+        function togglePass() {
+            const field = document.getElementById('password');
+            const icon = event.target;
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.textContent = '🙈';
+            } else {
+                field.type = 'password';
+                icon.textContent = '👁️';
+            }
+        }
+
+        function toggleConfirmPass() {
+            const field = document.getElementById('confirmPassword');
+            const icon = event.target;
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.textContent = '🙈';
+            } else {
+                field.type = 'password';
+                icon.textContent = '👁️';
+            }
+        }
+
+        function buyItem(productId) {
+            if (!currentUser) {
+                alert('Please login to buy items');
+                return;
+            }
+
+            const product = products.find(p => p.id === productId);
+            if (product.seller === currentUser.username) {
+                alert('You cannot buy your own item');
+                return;
+            }
+
+            if (confirm(`Confirm purchase of ${product.title} for $${product.price}?`)) {
+                alert(`Purchase successful! You will receive shipping details via email and SMS.`);
+                // In real app, this would process payment and handle order
+            }
+        }
+    </script>
+</body>
+</html>
